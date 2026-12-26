@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>상승 VOCA 학습 앱</title>
+<meta name="claude:search" content="분당기출 상승 VOCA 단어장 30 DAY를 휴대폰에서 공부하는 학습 앱입니다. DAY를 고른 뒤 단어장을 보고, 단어 카드를 넘기고, 유의어·반의어·혼동어·다의어 퀴즈와 DAY TEST를 풀며, 틀린 단어는 오답 노트에 모아 다시 풉니다. 남색과 금색의 한 열 화면이며 영어 단어 암기 앱, 플래시카드, 단어 퀴즈에 해당합니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Source+Serif+4:ital,wght@0,600;0,700;1,400&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* 한 손으로 쓰는 휴대폰 한 열: 위에는 진행 상태, 아래에는 큰 버튼. 교재의 남색·금색, 고1·고2 기출 표시, 회독 칸을 그대로 가져온다. */
+:root{--bg:#F2F4FA;--card:#FFFFFF;--ink:#141B3D;--muted:#596184;--line:#D8DDEC;--navy:#161E42;--on-navy:#FFFFFF;--accent:#8A6612;--accent-soft:#F5ECD4;--good:#1B7A57;--good-soft:#E0F3EA;--bad:#B13B29;--bad-soft:#FBE5E0;--kr:'Noto Sans KR',system-ui,sans-serif;--en:'Source Serif 4',Georgia,serif;--num:'Barlow Condensed','Noto Sans KR',sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0D1229;--card:#171E40;--ink:#ECEEF8;--muted:#A4ABCC;--line:#2C3564;--navy:#2A3470;--on-navy:#FFFFFF;--accent:#E2BE6E;--accent-soft:#322B18;--good:#62D2A6;--good-soft:#143427;--bad:#F2927F;--bad-soft:#3B1D17}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0D1229;--card:#171E40;--ink:#ECEEF8;--muted:#A4ABCC;--line:#2C3564;--navy:#2A3470;--on-navy:#FFFFFF;--accent:#E2BE6E;--accent-soft:#322B18;--good:#62D2A6;--good-soft:#143427;--bad:#F2927F;--bad-soft:#3B1D17}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--kr);font-size:16px;line-height:1.55;-webkit-text-size-adjust:100%}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+h1,h2,h3,p,ol{margin:0}
+h1,h2{text-wrap:balance}
+#app{max-width:560px;margin:0 auto;padding:16px 16px 40px;display:flex;flex-direction:column;gap:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.bar{display:flex;align-items:center;gap:10px;min-height:48px}
+.back{flex:none;width:48px;height:48px;border:1px solid var(--line);border-radius:14px;background:var(--card);font-size:24px;line-height:1}
+.bar h1{font-size:20px;font-weight:900;letter-spacing:-.3px}
+.bar .sub{font-size:13px;color:var(--muted);font-weight:500}
+.brand{background:var(--navy);color:var(--on-navy);border-radius:20px;padding:22px 20px;display:flex;flex-direction:column;gap:6px}
+.brand .eyebrow{font-family:var(--num);font-weight:600;letter-spacing:3px;font-size:13px;opacity:.8}
+.brand h1{font-size:30px;font-weight:900;letter-spacing:-.5px;line-height:1.2}
+.brand p{font-size:14px;opacity:.9}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.stat b{display:block;font-family:var(--num);font-weight:700;font-size:34px;line-height:1.05;font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--muted);font-weight:500}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.part{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:18px;font-weight:900}
+.part span{font-family:var(--num);font-size:15px;font-weight:600;color:var(--muted);letter-spacing:1px}
+.days{display:flex;flex-direction:column;gap:8px}
+.dayrow{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:12px;align-items:center;min-height:62px;padding:8px 12px 8px 8px;border:1px solid var(--line);border-radius:14px;background:var(--bg);text-align:left}
+.dayrow .dn{width:46px;height:46px;border-radius:11px;background:var(--navy);color:var(--on-navy);display:flex;align-items:center;justify-content:center;font-family:var(--num);font-weight:700;font-size:24px}
+.dayrow b{display:block;font-size:16px;font-weight:700;line-height:1.3}
+.dayrow small{display:block;font-size:12.5px;color:var(--muted)}
+.dayrow .dk{font-family:var(--num);font-weight:700;font-size:19px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.dayrow .dk.all{color:var(--good)}
+.meter{height:8px;border-radius:999px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--accent);border-radius:999px}
+.meter-row{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--muted);font-weight:500}
+.btn{min-height:52px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:10px 14px;font-weight:700;font-size:16px;text-align:center}
+.btn.primary{background:var(--navy);border-color:var(--navy);color:var(--on-navy)}
+.btn.gold{background:var(--accent-soft);border-color:var(--accent-soft);color:var(--accent)}
+.btn small{display:block;font-size:12px;font-weight:500;opacity:.8}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.link{background:none;border:0;padding:12px 4px;color:var(--muted);font-size:14px;text-decoration:underline;align-self:flex-start;min-height:44px}
+.chips{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.chip{min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:700}
+.chip[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:var(--on-navy)}
+.group{display:flex;flex-direction:column;gap:2px}
+.group-head{display:flex;align-items:baseline;gap:10px;padding:6px 2px;border-bottom:2px solid var(--ink)}
+.group-head .no{font-family:var(--num);font-weight:700;font-size:20px}
+.group-head h3{font-size:17px;font-weight:900}
+.set{border-top:2px solid var(--ink);display:flex;flex-direction:column}
+.note{font-size:13px;color:var(--accent);font-weight:700;padding:6px 2px 0}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;padding:10px 2px;border-bottom:1px solid var(--line);align-items:start}
+.boxes{display:flex;gap:3px;padding-top:6px}
+.box{width:22px;height:22px;padding:0;border:1.5px solid var(--muted);border-radius:4px;background:transparent;font-size:13px;line-height:1;font-weight:900;color:var(--on-navy)}
+.box[aria-pressed="true"]{background:var(--navy);border-color:var(--navy)}
+.w{font-family:var(--en);font-weight:700;font-size:21px;line-height:1.25;overflow-wrap:anywhere}
+.wline{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.pos{font-size:11px;font-weight:700;border:1px solid var(--muted);border-radius:5px;padding:0 4px;color:var(--muted)}
+.g1,.g2{font-size:11px;font-weight:700;border-radius:5px;padding:0 5px;border:1px solid var(--ink);white-space:nowrap}
+.g1{background:var(--ink);color:var(--bg)}
+.cnt{font-size:12px;color:var(--muted);font-weight:500}
+.ko{font-size:15px;font-weight:500}
+.en{font-family:var(--en);font-style:italic;font-size:14px;color:var(--muted);line-height:1.4}
+.syn{font-size:14px;color:var(--muted);line-height:1.5}
+.syn b{font-family:var(--en);font-weight:600;color:var(--ink)}
+.arrow{font-size:13px;font-weight:700;color:var(--accent);padding:4px 2px;border-bottom:1px solid var(--line)}
+.senses{list-style:none;padding:4px 0 0;display:flex;flex-direction:column;gap:8px}
+.senses li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:2px 6px}
+.senses .n{font-family:var(--num);font-weight:700;font-size:18px;line-height:1.3}
+.ph{font-family:var(--en);font-size:14.5px;line-height:1.4;color:var(--muted)}
+.ph b{color:var(--ink);font-weight:700}
+.ph span{font-family:var(--kr);font-size:13px}
+.veil{min-height:44px;border:1px dashed var(--line);border-radius:10px;background:transparent;color:var(--muted);font-size:14px;text-align:left;padding:8px 12px;width:100%}
+.point{font-size:14px;background:var(--accent-soft);border-radius:10px;padding:10px 12px;margin-top:8px}
+.point b.tag{font-family:var(--num);letter-spacing:1px;color:var(--accent);margin-right:6px}
+.flash{min-height:340px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px 20px;display:flex;flex-direction:column;gap:12px;justify-content:center}
+.flash .w{font-size:40px}
+.flash .hint{font-size:14px;color:var(--muted)}
+.flash .ko{font-size:21px;font-weight:700}
+.flash .senses .ko{font-size:17px}
+.flash .sib{font-size:14px;color:var(--muted)}
+.flash .sib b{color:var(--ink);font-family:var(--en);font-weight:600}
+.count{font-family:var(--num);font-weight:700;font-size:20px;font-variant-numeric:tabular-nums;margin-left:auto}
+.qtype{font-size:13px;font-weight:700;color:var(--accent)}
+.prompt{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px 18px;display:flex;flex-direction:column;gap:8px}
+.prompt .w{font-size:34px}
+.prompt .pk{font-size:22px;font-weight:700;line-height:1.4}
+.prompt .pe{font-family:var(--en);font-style:italic;font-size:21px;line-height:1.4}
+.prompt .pp{font-family:var(--en);font-size:23px;line-height:1.4}
+.prompt .pp b{font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.prompt p.ask{font-size:14px;color:var(--muted)}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{min-height:56px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);padding:12px 16px;text-align:left;font-size:17px;font-weight:500;display:flex;align-items:center;gap:10px}
+.opt.en-opt{font-family:var(--en);font-weight:600;font-size:20px}
+.opt .mark{margin-left:auto;flex:none;font-weight:900;font-size:14px;font-family:var(--kr)}
+.opt.ok{border-color:var(--good);background:var(--good-soft);color:var(--good)}
+.opt.no{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
+.opt:disabled{cursor:default;opacity:1}
+.fb{border-radius:14px;padding:12px 14px;font-size:15px}
+.fb.ok{background:var(--good-soft);color:var(--good)}
+.fb.no{background:var(--bad-soft);color:var(--bad)}
+.fb b{font-family:var(--en);font-size:18px}
+.typed{display:flex;gap:10px}
+.typed input{flex:1;min-width:0;min-height:56px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);padding:10px 14px;font-family:var(--en);font-size:22px;font-weight:600}
+.score{text-align:center;padding:26px 16px}
+.score b{font-family:var(--num);font-size:84px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.score b small{font-size:34px;color:var(--muted)}
+.score p{color:var(--muted);font-size:15px}
+.miss{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 2px;border-bottom:1px solid var(--line);align-items:center}
+.miss>span{grid-column:1}
+.miss .mine{font-size:13px;color:var(--bad)}
+.miss .x{min-height:44px;padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:13px;grid-row:1 / span 3;grid-column:2}
+.empty{text-align:center;color:var(--muted);padding:28px 12px;font-size:15px}
+</style>
+<main id="app"><div class="brand"><span class="eyebrow">BUNDANG · HIGH SCHOOL VOCABULARY</span><h1>상승 VOCA</h1><p>유의어·반의어·혼동어·다의어 내신 단어장</p></div><div class="panel empty">단어를 불러오는 중입니다.</div></main>
+<script type="application/json" id="voca-data"></script>
+<script>
+/* 단어 자료: 페이지 안에 들어 있으면 그것을 쓰고, 없으면 옆에 있는 words.json을 읽는다. */
+let DATA = null;
+const W = [], byId = {}, ANT = [], byDay = {};
+function setup(data) {
+  DATA = data;
+  DATA.days.forEach(d => { byDay[d.day] = []; d.groups.forEach(g => {
+    g.items = g.words.map((a, i) => { const o = {id: 'd' + d.day + '.' + g.no + '.' + a[0], day: d.day, g, side: i, w: a[0], pos: a[1], ko: a[2], en: a[3], g1: a[4], g2: a[5], syns: a[6] || []}; W.push(o); byId[o.id] = o; byDay[d.day].push(o); if (d.kind === 'ant') ANT.push(o); return o; });
+  }); });
+}
+const dayOf = n => DATA.days.find(d => d.day === n);
+const dayWords = n => byDay[n] || [];
+const pad = n => String(n).padStart(2, '0');
+const fmt = n => n.toLocaleString('ko-KR');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const phrase = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = a => a[Math.floor(Math.random() * a.length)];
+
+/* 학습 기록: 이 휴대폰 브라우저에만 저장된다. 저장이 막혀 있으면 화면을 닫을 때까지만 유지된다. */
+const KEY = 'sangseung-voca-v1';
+let S = {w: {}, t: {}};
+try { const r = localStorage.getItem(KEY); if (r) { const p = JSON.parse(r); if (p && p.w && p.t) S = p; } } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const rec = id => S.w[id] || (S.w[id] = {k: 0, x: 0, c: 0, m: 0, r: [0, 0, 0]});
+const peek = id => S.w[id] || {k: 0, x: 0, c: 0, m: 0, r: [0, 0, 0]};
+const knownCount = list => list.filter(o => peek(o.id).k).length;
+const wrongList = () => W.filter(o => peek(o.id).x);
+
+let state = {view: 'home', day: null, sess: null, hide: false, shown: {}, only: false, mix: false, wipe: false};
+
+/* 문제 만들기. 오답 선택지는 정답이 둘이 되지 않는 곳에서만 뽑는다.
+   유의어 단원: 뜻이 먼 묶음(far). 반의어 단원: 짝의 반대편 단어, 자기 유의어, 품사가 다른 단어.
+   혼동어 단원: 같은 줄과 이웃 줄의 닮은 말. 다의어 단원: 그 단어의 다른 뜻. */
+function options(right, cands, field, banned, max) {
+  const opts = [{t: right, ok: 1}], seen = new Set([right].concat(banned || []));
+  for (const c of cands) { if (opts.length === (max || 4)) break; const t = c[field]; if (!t || seen.has(t)) continue; seen.add(t); opts.push({t, ok: 0}); }
+  return shuffle(opts);
+}
+function makeQ(o, kind, si) {
+  const d = dayOf(o.day), g = o.g, q = {kind, id: o.id};
+  if (kind === 'type') { q.ans = o.w; return q; }
+  if (kind === 'sense') {
+    if (si == null) si = Math.floor(Math.random() * g.senses.length);
+    const gi = d.groups.indexOf(g);
+    const own = g.senses.filter((s, i) => i !== si).map(s => ({ko: s[1]}));
+    const near = shuffle([d.groups[gi + 1], d.groups[gi - 1]].filter(Boolean).flatMap(x => x.senses.map(s => ({ko: s[1]}))));
+    q.si = si; q.ans = g.senses[si][1];
+    q.opts = options(q.ans, own.concat(near), 'ko', [], Math.max(3, Math.min(4, g.senses.length)));
+    return q;
+  }
+  if (d.kind === 'syn') {
+    const mates = new Set(g.items.map(x => x.w));
+    const pool = shuffle(d.groups.filter(x => g.far.includes(x.no)).flatMap(x => x.items).filter(x => !mates.has(x.w)));
+    if (kind === 'syn' && g.sub && g.sub.some(s => s.length < 2 && s.includes(o.w))) { kind = 'ko'; q.kind = 'ko'; }
+    if (kind === 'syn') {
+      let sib = g.items.filter(x => x !== o);
+      if (g.sub) { const mine = g.sub.find(s => s.includes(o.w)); sib = sib.filter(x => mine.includes(x.w)); }
+      q.ans = pick(sib).w; q.opts = options(q.ans, pool, 'w', [...mates]); return q;
+    }
+    const f = kind === 'ko' ? 'ko' : 'w';
+    q.ans = o[f]; q.opts = options(q.ans, pool, f, []); return q;
+  }
+  if (d.kind === 'ant') {
+    const partner = g.items[1 - o.side];
+    const far = x => x !== o && x !== partner && !x.pos.some(p => o.pos.includes(p));
+    const alien = shuffle(dayWords(o.day).filter(far)).concat(shuffle(ANT.filter(x => x.day !== o.day && far(x))));
+    const sw = a => a.syns.map(s => ({w: s[0]}));
+    if (kind === 'ant') { q.ans = partner.w; q.opts = options(q.ans, shuffle(sw(o)).concat(alien), 'w', [o.w].concat(partner.syns.map(s => s[0]))); return q; }
+    if (kind === 'syn2') { q.ans = pick(o.syns)[0]; q.opts = options(q.ans, [partner].concat(shuffle(sw(partner)), alien), 'w', [o.w].concat(o.syns.map(s => s[0]))); return q; }
+    const f = kind === 'ko' ? 'ko' : 'w';
+    const opp = shuffle(d.groups.filter(x => x !== g).map(x => x.items[1 - o.side]).filter(x => x.w !== o.w));
+    q.ans = o[f]; q.opts = options(q.ans, [partner].concat(opp), f, []); return q;
+  }
+  const f = kind === 'ko' ? 'ko' : 'w', gi = d.groups.indexOf(g);
+  const near = [1, -1, 2, -2, 3, -3].map(k => d.groups[gi + k]).filter(Boolean).flatMap(x => x.items);
+  q.ans = o[f]; q.opts = options(q.ans, shuffle(g.items.filter(x => x !== o)).concat(near).filter(x => x.w !== o.w), f, []);
+  return q;
+}
+const QK = {syn: ['ko', 'syn', 'word', 'def'], ant: ['ant', 'ko', 'syn2', 'word'], conf: ['word', 'ko'], poly: ['sense']};
+const WK = {syn: ['ko', 'word', 'def'], ant: ['ant', 'ko', 'word'], conf: ['word', 'ko'], poly: ['sense']};
+function startQuiz(day) {
+  const ks = QK[dayOf(day).kind], ws = shuffle(dayWords(day)).slice(0, 10);
+  state.sess = {type: 'quiz', day, i: 0, picked: null, res: [], qs: ws.map((o, i) => makeQ(o, ks[i % ks.length]))};
+  go('quiz');
+}
+function startTest(day) {
+  const d = dayOf(day); let qs;
+  if (d.kind === 'poly') qs = shuffle(d.groups.flatMap(g => g.senses.map((s, i) => [g.items[0], i]))).slice(0, 20).map(a => makeQ(a[0], 'sense', a[1]));
+  else { const first = {syn: 'syn', ant: 'ant', conf: 'word'}[d.kind]; qs = shuffle(dayWords(day)).slice(0, 20).map((o, i) => makeQ(o, i < 8 ? first : i < 14 ? 'type' : 'ko')); }
+  state.sess = {type: 'test', day, i: 0, picked: null, res: [], qs};
+  go('quiz');
+}
+function startWrong() {
+  const ws = shuffle(wrongList()).slice(0, 10);
+  state.sess = {type: 'wrong', day: null, i: 0, picked: null, res: [], qs: ws.map((o, i) => { const ks = WK[dayOf(o.day).kind]; return makeQ(o, ks[i % ks.length]); })};
+  go('quiz');
+}
+function startCards(day) {
+  let ws = dayWords(day);
+  if (state.only) ws = ws.filter(o => !peek(o.id).k);
+  if (state.mix) ws = shuffle(ws);
+  state.sess = {type: 'cards', day, i: 0, flip: false, ids: ws.map(o => o.id), yes: 0};
+  go('cards');
+}
+function answer(ok, mine) {
+  const s = state.sess, q = s.qs[s.i], r = rec(q.id);
+  s.res.push({id: q.id, kind: q.kind, ok: ok ? 1 : 0, mine, ans: q.ans});
+  if (ok) { r.c++; if (s.type === 'wrong') r.x = 0; } else { r.m++; r.x = 1; }
+  save();
+}
+function nextQ() {
+  const s = state.sess; s.i++; s.picked = null;
+  if (s.i < s.qs.length) return render();
+  if (s.type === 'test') {
+    const score = s.res.filter(r => r.ok).length, old = S.t[s.day];
+    S.t[s.day] = {last: score, total: s.qs.length, best: Math.max(score, old ? old.best : 0)};
+    save();
+  }
+  go('result');
+}
+
+/* 화면 조각 */
+const badges = o => (o.g1 ? '<span class="g1">고1 ' + o.g1 + '</span>' : '') + (o.g2 ? '<span class="g2">고2 ' + o.g2 + '</span>' : '');
+const posTags = p => p.map(x => '<span class="pos">' + esc(x) + '</span>').join('');
+const bar = (title, sub, back) => '<div class="bar"><button class="back" data-a="' + back + '" aria-label="뒤로">‹</button><div><h1>' + esc(title) + '</h1>' + (sub ? '<div class="sub">' + esc(sub) + '</div>' : '') + '</div></div>';
+const meter = (n, total) => '<div class="meter" role="img" aria-label="' + n + ' / ' + total + '"><i style="width:' + (total ? Math.round(n / total * 100) : 0) + '%"></i></div>';
+const synLine = o => o.syns.length ? '<div class="syn">≒ ' + o.syns.map(s => '<b>' + esc(s[0]) + '</b> ' + esc(s[1])).join(' · ') + '</div>' : '';
+const senseList = g => '<ol class="senses">' + g.senses.map((s, i) => '<li><span class="n">' + (i + 1) + '</span><div><div class="wline">' + posTags(s[0]) + '<span class="ko">' + esc(s[1]) + '</span></div><div class="ph">' + phrase(s[2]) + ' <span>' + esc(s[3]) + '</span></div></div></li>').join('') + '</ol>';
+const boxes = o => { const r = peek(o.id); return '<div class="boxes" aria-label="회독 표시">' + [0, 1, 2].map(i => '<button class="box" data-a="box" data-id="' + esc(o.id) + '" data-i="' + i + '" aria-pressed="' + (r.r[i] ? 'true' : 'false') + '" aria-label="' + (i + 1) + '회독">' + (r.r[i] ? '✓' : '') + '</button>').join('') + '</div>'; };
+function row(o, body, extraHead) {
+  const open = !state.hide || state.shown[o.id];
+  return '<div class="row">' + boxes(o) + '<div><div class="wline"><span class="w">' + esc(o.w) + '</span>' + (extraHead || posTags(o.pos)) + badges(o) + '</div>' + (open ? body : '<button class="veil" data-a="show" data-id="' + esc(o.id) + '">눌러서 뜻 보기</button>') + '</div></div>';
+}
+const tipBox = (tag, text) => text ? '<div class="point"><b class="tag">' + tag + '</b>' + esc(text) + '</div>' : '';
+
+function vHome() {
+  const wr = wrongList().length;
+  let h = '<div class="brand"><span class="eyebrow">BUNDANG · HIGH SCHOOL VOCABULARY</span><h1>상승 VOCA</h1><p>유의어·반의어·혼동어·다의어 내신 단어장 · 30 DAY</p></div>';
+  h += '<div class="stats"><div class="stat"><b>' + fmt(W.length) + '</b><span>표제어</span></div><div class="stat"><b>' + fmt(knownCount(W)) + '</b><span>아는 단어</span></div><div class="stat"><b>' + fmt(wr) + '</b><span>오답 노트</span></div></div>';
+  h += '<button class="btn gold" data-a="wrong">오답 노트 ' + fmt(wr) + '개 보기</button>';
+  const parts = [];
+  DATA.days.forEach(d => { if (!parts.length || parts[parts.length - 1].part !== d.part) parts.push({part: d.part, days: []}); parts[parts.length - 1].days.push(d); });
+  parts.forEach(p => {
+    h += '<section class="panel"><h2 class="part">' + esc(p.part) + '<span>DAY ' + pad(p.days[0].day) + '–' + pad(p.days[p.days.length - 1].day) + '</span></h2><div class="days">';
+    p.days.forEach(d => {
+      const ws = dayWords(d.day), k = knownCount(ws), t = S.t[d.day];
+      h += '<button class="dayrow" data-a="day" data-day="' + d.day + '"><span class="dn">' + pad(d.day) + '</span><span><b>' + esc(d.title) + '</b><small>표제어 ' + d.n + (t ? ' · TEST ' + t.last + '/' + t.total : '') + '</small></span><span class="dk' + (k === ws.length ? ' all' : '') + '">' + k + '/' + ws.length + '</span></button>';
+    });
+    h += '</div></section>';
+  });
+  h += state.wipe ? '<div class="panel"><p>이 휴대폰에 저장된 학습 기록을 모두 지웁니다. 되돌릴 수 없습니다.</p><div class="grid2"><button class="btn" data-a="wipe-no">그만두기</button><button class="btn primary" data-a="wipe-yes">기록 지우기</button></div></div>' : '<button class="link" data-a="wipe">학습 기록 지우기</button>';
+  return h;
+}
+function vDay() {
+  const d = dayOf(state.day), ws = dayWords(d.day), k = knownCount(ws), t = S.t[d.day];
+  let h = bar('DAY ' + pad(d.day) + ' · ' + d.title, d.part + ' · 표제어 ' + d.n + ' · 기출 표시 ' + d.marked, 'home');
+  h += '<div class="panel">' + meter(k, ws.length) + '<div class="meter-row"><span>아는 단어 ' + k + ' / ' + ws.length + '</span><span>' + (t ? 'DAY TEST 최근 ' + t.last + ' / ' + t.total + ' · 최고 ' + t.best : 'DAY TEST 아직 안 봄') + '</span></div><div class="grid3"><button class="btn primary" data-a="cards">단어 카드</button><button class="btn primary" data-a="quiz">퀴즈<small>10문항</small></button><button class="btn primary" data-a="test">DAY TEST<small>20문항</small></button></div></div>';
+  h += '<div class="chips"><button class="chip" data-a="hide" aria-pressed="' + state.hide + '">뜻 가리기</button></div>';
+  d.groups.forEach(g => {
+    if (d.kind === 'syn') {
+      h += '<section class="group"><div class="group-head"><span class="no">' + g.no + '</span><h3>' + esc(g.title) + '</h3></div>' + (g.note ? '<div class="note">' + esc(g.note) + '</div>' : '');
+      h += g.items.map(o => row(o, '<div class="ko">' + esc(o.ko) + '</div><div class="en">' + esc(o.en) + '</div>')).join('') + tipBox('POINT', g.point) + '</section>';
+    } else if (d.kind === 'ant') {
+      const body = o => '<div class="ko">' + esc(o.ko) + '</div>' + synLine(o);
+      h += '<section class="set">' + row(g.items[0], body(g.items[0])) + '<div class="arrow">↔ 반의어</div>' + row(g.items[1], body(g.items[1])) + '</section>';
+    } else if (d.kind === 'conf') {
+      h += '<section class="set">' + g.items.map(o => row(o, '<div class="ko">' + esc(o.ko) + '</div>')).join('') + tipBox('TIP', g.tip) + '</section>';
+    } else {
+      const o = g.items[0];
+      h += '<section class="set">' + row(o, senseList(g), '<span class="cnt">뜻 ' + g.senses.length + '가지</span>') + tipBox('PLUS', g.plus) + '</section>';
+    }
+  });
+  return h;
+}
+function cardBack(o) {
+  const d = dayOf(o.day), g = o.g;
+  if (d.kind === 'syn') return '<div class="ko">' + esc(o.ko) + '</div><div class="en">' + esc(o.en) + '</div><div class="sib">' + esc(g.no + ' ' + g.title) + ' 묶음<br>' + g.items.filter(x => x !== o).map(x => '<b>' + esc(x.w) + '</b>').join(' · ') + '</div>' + (g.note ? '<div class="note">' + esc(g.note) + '</div>' : '');
+  if (d.kind === 'ant') { const p = g.items[1 - o.side]; return '<div class="ko">' + esc(o.ko) + '</div>' + synLine(o) + '<div class="sib">↔ <b>' + esc(p.w) + '</b> ' + esc(p.ko) + '</div>'; }
+  if (d.kind === 'conf') return '<div class="ko">' + esc(o.ko) + '</div><div class="sib">헷갈리는 말<br>' + g.items.filter(x => x !== o).map(x => '<b>' + esc(x.w) + '</b> ' + esc(x.ko)).join('<br>') + '</div>' + (g.tip ? '<div class="note">' + esc(g.tip) + '</div>' : '');
+  return senseList(g) + (g.plus ? '<div class="note">' + esc(g.plus) + '</div>' : '');
+}
+function vCards() {
+  const s = state.sess, d = dayOf(s.day);
+  let h = bar('단어 카드', 'DAY ' + pad(d.day) + ' · ' + d.title, 'day');
+  h += '<div class="chips"><button class="chip" data-a="only" aria-pressed="' + state.only + '">모르는 단어만</button><button class="chip" data-a="mix" aria-pressed="' + state.mix + '">섞기</button><span class="count">' + Math.min(s.i + 1, s.ids.length) + ' / ' + s.ids.length + '</span></div>';
+  if (!s.ids.length) return h + '<div class="panel empty">모르는 단어가 없습니다. 이 DAY의 단어를 모두 안다고 표시했습니다.</div>';
+  if (s.i >= s.ids.length) return h + '<div class="panel score"><b>' + s.yes + '<small> / ' + s.ids.length + '</small></b><p>이번에 안다고 한 단어</p></div><div class="grid2"><button class="btn" data-a="day">DAY로 돌아가기</button><button class="btn primary" data-a="cards">다시 넘기기</button></div>';
+  const o = byId[s.ids[s.i]];
+  h += '<button class="flash" data-a="flip" aria-label="카드 뒤집기"><div class="wline"><span class="w">' + esc(o.w) + '</span></div><div class="wline">' + posTags(o.pos) + badges(o) + (d.kind === 'poly' ? '<span class="cnt">뜻 ' + o.g.senses.length + '가지</span>' : '') + '</div>';
+  h += s.flip ? cardBack(o) : '<div class="hint">뜻을 떠올린 뒤 카드를 누르세요</div>';
+  h += '</button>';
+  h += s.flip ? '<div class="grid2"><button class="btn" data-a="no">모르겠어요</button><button class="btn primary" data-a="yes">알아요</button></div>' : '<button class="btn primary" data-a="flip">뜻 보기</button>';
+  return h;
+}
+const QLABEL = {ko: '뜻 고르기', syn: '유의어 고르기', syn2: '유의어 고르기', ant: '반의어 고르기', word: '단어 고르기', def: '영영풀이 보고 단어 고르기', sense: '문맥에 맞는 뜻 고르기', type: '단어 쓰기'};
+function fbDetail(o, q) {
+  const d = dayOf(o.day), g = o.g;
+  if (q.kind === 'sense') return phrase(g.senses[q.si][2]) + ' ' + esc(g.senses[q.si][3]);
+  let t = '<b>' + esc(o.w) + '</b> ' + esc(o.ko);
+  if (d.kind === 'syn' && q.kind === 'syn') t += '<br>' + esc(g.no + ' ' + g.title) + ' 묶음: ' + esc(g.items.map(x => x.w).join(', '));
+  if (d.kind === 'ant') { const p = g.items[1 - o.side]; t += '<br>↔ ' + esc(p.w) + ' ' + esc(p.ko) + (o.syns.length ? '<br>≒ ' + esc(o.syns.map(s => s[0]).join(', ')) : ''); }
+  if (d.kind === 'conf') t += '<br>' + g.items.filter(x => x !== o).map(x => esc(x.w) + ' ' + esc(x.ko)).join(' / ');
+  return t;
+}
+function vQuiz() {
+  const s = state.sess, q = s.qs[s.i], o = byId[q.id];
+  const name = s.type === 'test' ? 'DAY TEST' : s.type === 'wrong' ? '오답 다시 풀기' : '퀴즈';
+  let h = bar(name, s.day ? 'DAY ' + pad(s.day) + ' · ' + dayOf(s.day).title : '오답 노트', s.day ? 'day' : 'wrong');
+  h += meter(s.i, s.qs.length) + '<div class="meter-row"><span class="qtype">' + QLABEL[q.kind] + '</span><span>' + (s.i + 1) + ' / ' + s.qs.length + '</span></div>';
+  h += '<div class="prompt">';
+  if (q.kind === 'ko') h += '<span class="w">' + esc(o.w) + '</span><p class="ask">알맞은 뜻을 고르세요.</p>';
+  if (q.kind === 'syn' || q.kind === 'syn2') h += '<span class="w">' + esc(o.w) + '</span><p class="ask">뜻이 가장 가까운 단어를 고르세요.</p>';
+  if (q.kind === 'ant') h += '<span class="w">' + esc(o.w) + '</span><p class="ask">뜻이 반대인 단어를 고르세요.</p>';
+  if (q.kind === 'word') h += '<span class="pk">' + esc(o.ko) + '</span><p class="ask">알맞은 단어를 고르세요.</p>';
+  if (q.kind === 'def') h += '<span class="pe">' + esc(o.en) + '</span><p class="ask">영영풀이에 맞는 단어를 고르세요.</p>';
+  if (q.kind === 'sense') h += '<span class="pp">' + phrase(o.g.senses[q.si][2]) + '</span><p class="ask">밑줄 친 단어의 뜻을 고르세요.</p>';
+  if (q.kind === 'type') h += (o.en ? '<span class="pe">' + esc(o.en) + '</span>' : '<span class="pk">' + esc(o.ko) + '</span>') + '<p class="ask">첫 글자가 ' + esc(o.w[0]) + '인 단어를 쓰세요.</p>';
+  h += '</div>';
+  if (q.kind === 'type') return h + '<form class="typed" id="typed"><input id="ans" type="text" inputmode="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="단어 입력" placeholder="' + esc(o.w[0]) + '…"><button class="btn primary" type="submit">다음</button></form>';
+  const done = s.picked !== null, eng = q.kind !== 'ko' && q.kind !== 'sense';
+  h += '<div class="opts">' + q.opts.map((p, i) => {
+    let c = 'opt' + (eng ? ' en-opt' : ''), mark = '';
+    if (done && p.ok) { c += ' ok'; mark = '<span class="mark">정답</span>'; }
+    else if (done && i === s.picked) { c += ' no'; mark = '<span class="mark">내 답</span>'; }
+    return '<button class="' + c + '" data-a="pick" data-i="' + i + '"' + (done ? ' disabled' : '') + '>' + esc(p.t) + mark + '</button>';
+  }).join('') + '</div>';
+  if (done) {
+    const ok = q.opts[s.picked].ok;
+    h += '<div class="fb ' + (ok ? 'ok' : 'no') + '">' + (ok ? '맞았습니다. ' : '틀렸습니다. ') + fbDetail(o, q) + '</div>';
+    h += '<button class="btn primary" data-a="next">' + (s.i + 1 < s.qs.length ? '다음 문제' : '결과 보기') + '</button>';
+  }
+  return h;
+}
+function vResult() {
+  const s = state.sess, score = s.res.filter(r => r.ok).length, miss = s.res.filter(r => !r.ok);
+  const name = s.type === 'test' ? 'DAY TEST 결과' : s.type === 'wrong' ? '오답 다시 풀기 결과' : '퀴즈 결과';
+  let h = bar(name, s.day ? 'DAY ' + pad(s.day) + ' · ' + dayOf(s.day).title : '오답 노트', s.day ? 'day' : 'wrong');
+  h += '<div class="panel score"><b>' + score + '<small> / ' + s.qs.length + '</small></b><p>' + (miss.length ? '틀린 ' + miss.length + '개는 오답 노트에 담았습니다.' : '모두 맞았습니다.') + '</p></div>';
+  if (miss.length) h += '<section class="group"><div class="group-head"><h3>틀린 문제</h3></div>' + miss.map(r => { const o = byId[r.id]; return '<div class="miss"><span class="w">' + esc(o.w) + '</span><span class="ko">' + esc(o.ko) + '</span><span class="mine">' + QLABEL[r.kind] + ' · 내 답 ' + esc(r.mine || '안 씀') + ' → 정답 ' + esc(r.ans) + '</span></div>'; }).join('') + '</section>';
+  h += '<div class="grid2"><button class="btn" data-a="' + (s.day ? 'day' : 'wrong') + '">' + (s.day ? 'DAY로 돌아가기' : '오답 노트로') + '</button><button class="btn primary" data-a="' + (s.type === 'test' ? 'test' : s.type === 'wrong' ? 'wrongquiz' : 'quiz') + '">다시 풀기</button></div>';
+  return h;
+}
+function vWrong() {
+  const ws = wrongList();
+  let h = bar('오답 노트', '퀴즈와 DAY TEST에서 틀린 단어', 'home');
+  if (!ws.length) return h + '<div class="panel empty">아직 틀린 단어가 없습니다. 퀴즈나 DAY TEST를 풀면 틀린 단어가 여기에 모입니다.</div>';
+  h += '<button class="btn primary" data-a="wrongquiz">오답 다시 풀기<small>맞히면 오답 노트에서 빠집니다</small></button>';
+  h += '<section class="group">' + ws.map(o => '<div class="miss"><span class="w">' + esc(o.w) + '</span><span class="ko">' + esc(o.ko) + '</span><span class="mine">DAY ' + pad(o.day) + ' · ' + peek(o.id).m + '번 틀림</span><button class="x" data-a="unwrong" data-id="' + esc(o.id) + '">빼기</button></div>').join('') + '</section>';
+  return h;
+}
+const VIEWS = {home: vHome, day: vDay, cards: vCards, quiz: vQuiz, result: vResult, wrong: vWrong};
+function render() {
+  document.getElementById('app').innerHTML = VIEWS[state.view]();
+  const a = document.getElementById('ans'); if (a) a.focus();
+}
+function go(v) { state.view = v; state.wipe = false; render(); window.scrollTo(0, 0); }
+
+const ACT = {
+  home: () => { state.sess = null; go('home'); },
+  day: b => { if (b.dataset.day) state.day = +b.dataset.day; else if (state.sess && state.sess.day) state.day = state.sess.day; state.sess = null; state.shown = {}; go('day'); },
+  hide: () => { state.hide = !state.hide; state.shown = {}; render(); },
+  show: b => { state.shown[b.dataset.id] = 1; render(); },
+  box: b => { const r = rec(b.dataset.id); r.r[+b.dataset.i] = r.r[+b.dataset.i] ? 0 : 1; save(); render(); },
+  cards: () => startCards(state.day),
+  only: () => { state.only = !state.only; startCards(state.sess.day); },
+  mix: () => { state.mix = !state.mix; startCards(state.sess.day); },
+  flip: () => { state.sess.flip = !state.sess.flip; render(); },
+  yes: () => { const s = state.sess; rec(s.ids[s.i]).k = 1; s.yes++; s.i++; s.flip = false; save(); render(); },
+  no: () => { const s = state.sess; rec(s.ids[s.i]).k = 0; s.i++; s.flip = false; save(); render(); },
+  quiz: () => startQuiz(state.day),
+  test: () => startTest(state.day),
+  wrong: () => { state.sess = null; go('wrong'); },
+  wrongquiz: () => { if (wrongList().length) startWrong(); else go('wrong'); },
+  unwrong: b => { rec(b.dataset.id).x = 0; save(); render(); },
+  pick: b => { const s = state.sess, q = s.qs[s.i], i = +b.dataset.i; if (s.picked !== null) return; answer(q.opts[i].ok, q.opts[i].t); if (s.type === 'test') return nextQ(); s.picked = i; render(); },
+  next: () => nextQ(),
+  wipe: () => { state.wipe = true; render(); },
+  'wipe-no': () => { state.wipe = false; render(); },
+  'wipe-yes': () => { S = {w: {}, t: {}}; save(); state.wipe = false; render(); }
+};
+document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (DATA && b && ACT[b.dataset.a]) ACT[b.dataset.a](b); });
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  if (e.target.id !== 'typed') return;
+  const s = state.sess, q = s.qs[s.i], v = document.getElementById('ans').value.trim().replace(/\s+/g, ' ');
+  answer(v.toLowerCase() === q.ans.toLowerCase(), v);
+  nextQ();
+});
+
+/* 새 버전이 올라와 화면이 다시 열려도 풀던 자리로 돌아온다. */
+function start(d) {
+  if (d && d.view && VIEWS[d.view] && (d.view === 'home' || d.view === 'wrong' || d.day || d.sess)) { state.view = d.view; state.day = d.day || null; state.sess = d.sess || null; state.hide = !!d.hide; state.only = !!d.only; state.mix = !!d.mix; }
+  const s = state.sess;
+  if (s && ((s.ids && s.ids.some(id => !byId[id])) || (s.qs && s.qs.some(q => !byId[q.id])))) { state.sess = null; state.view = 'home'; }
+  if ((state.view === 'cards' || state.view === 'quiz' || state.view === 'result') && !state.sess) state.view = 'home';
+  if (state.view === 'day' && !dayOf(state.day)) state.view = 'home';
+  render();
+}
+const hot = window.claude && window.claude.hot;
+const inline = document.getElementById('voca-data').textContent.trim();
+(inline ? Promise.resolve(JSON.parse(inline)) : fetch('words.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })).then(data => {
+  setup(data);
+  if (hot && hot.snapshot) hot.snapshot(() => ({view: state.view, day: state.day, sess: state.sess, hide: state.hide, only: state.only, mix: state.mix}));
+  if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
+}).catch(() => { document.getElementById('app').lastElementChild.textContent = '단어를 불러오지 못했습니다. 화면을 새로 고쳐 주세요.'; });
+</script>
+</body>
+</html>

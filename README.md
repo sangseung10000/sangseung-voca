@@ -1,0 +1,1 @@
+# sangseung-voca
